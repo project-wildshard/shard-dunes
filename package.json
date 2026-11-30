@@ -24,7 +24,7 @@
     "check:agent-sync": "node src/scripts/.kit/agent-sync.mjs --check",
     "agents:sync": "node src/scripts/.kit/agent-sync.mjs",
     "md:wrap": "node src/scripts/.kit/md-wrap.mjs",
-    "check": "pnpm check:bin-pins && pnpm typecheck && pnpm lint && pnpm format:check --no-error-on-unmatched-pattern && pnpm test:kit && pnpm check:asks && pnpm check:agents && pnpm check:agent-sync && pnpm check:parity && node --check src/scripts/.kit/chromium-keychain-check.mjs",
+    "check": "pnpm check:bin-pins && pnpm check:one-format && pnpm check:candidate && pnpm typecheck && pnpm lint && pnpm format:check --no-error-on-unmatched-pattern && pnpm test:kit && pnpm check:asks && pnpm check:agents && pnpm check:agent-sync && pnpm check:parity && node --check src/scripts/.kit/chromium-keychain-check.mjs",
     "build:shards": "wildshard build-shards",
     "check:build-twice": "node src/scripts/build-twice.mjs",
     "pack:shards": "node src/scripts/pack-all.mjs",
@@ -32,7 +32,9 @@
     "test:shards": "vitest run",
     "lint:shards": "WILDSHARD_RATCHET_FILE=lint/ratchet.json node src/scripts/.kit/bin-tools.mjs -c .oxlintrc.author.json --deny-warnings src",
     "lint:ci21": "node src/scripts/ci21-wire-retention.mjs && node src/scripts/.kit/bin-tools.mjs --type-aware --tsconfig test/tsconfig.json -c .oxlintrc.author.json --deny-warnings test/sunscar-fire-wires.test.ts",
-    "check:bin-pins": "node src/scripts/.kit/bin-pins.mjs"
+    "check:bin-pins": "node src/scripts/.kit/bin-pins.mjs",
+    "check:one-format": "node src/scripts/one-format.mjs && node --test test/one-format.test.mjs",
+    "check:candidate": "node --test test/select-candidate.test.mjs"
   },
   "dependencies": {
     "@types/three": "0.186.0",
