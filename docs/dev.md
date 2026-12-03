@@ -95,7 +95,7 @@ through the engine browser lane with the exact preparation preview:
 
 ```sh
 WILDSHARD_PREPARATION_URL=http://127.0.0.1:<preview-port> \
-  ../engine/scripts/browser-lane.sh pnpm pack:shards
+  pnpm exec wildshard lane browser -- pnpm pack:shards
 ```
 
 The recipe refuses an unprepared draft without that URL, or measures the
@@ -116,3 +116,10 @@ Their post-install assertion also checks the engine map helper's Sharp
 resolution; the engine0.1.2 extension is scoped to this frozen pin.
 The literal dev smoke's generation-root refusal remains open in GVS G6;
 a successful build or headless journey does not claim a browser boot.
+
+## Goldens
+
+The 24-camera look board against `art/goldens/` is engine's `goldens`
+skill, run from the engine checkout (`../engine`), for a shard change
+as for an engine one. The `wildshard-goldens` skill here refreshes the
+hero and the proof tape, not this board.
