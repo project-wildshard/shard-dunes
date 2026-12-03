@@ -1,6 +1,6 @@
 # Publish the engine candidate cleanup
 
-Status: finished 2026-11-08: published with real runner CI green.
+> **State:** done 2026-11-08: published with real runner CI green.
 
 Owner: Codex. Receipt: A3.
 
