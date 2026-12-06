@@ -14,7 +14,6 @@ import { readCreatureStrikes } from '@wildshard/format/creatures';
 import { decisionStrikeRows } from '@wildshard/sdk/projectDecisions';
 import { buildDecisionRegistries, decisionBindingMap, DECISION_PLAYER_HANDLE } from '@wildshard/format/decisionBindings';
 import { DecisionHost, type DecisionScript, type DecisionTrace } from '@wildshard/sdk/internal/engine/script/decision';
-import { DecisionModule } from '@wildshard/sdk/internal/engine/script/decisionModule';
 import { ScenarioWorld, scenario } from '@wildshard/dev/test/scriptScenario';
 import { SCRIPT_V1_READS, SCRIPT_V1_LISTS, type ScriptV1ReadName, type ScriptV1ListName } from '@wildshard/format/scriptAbiV1';
 import { outputDescriptor } from '@wildshard/sdk/headless/game/shardfile/outputDescriptor';
@@ -82,8 +81,10 @@ test('one pack row surfaces, ring-runs, retreats and burrows with independent se
   a.world.setActor({ id: first.self, at: [100, 0, 0], fields: { 4: 0 }, strikeState: 0 }); a.step(312);
   expect(a.host.state(1)['step']).toBe(0); expect(a.host.state(2)['step']).toBe(0);
   expect(a.trace.some(entry => entry.kind === 'call' && entry.commands.some(command => command[0] === 1 && command[2] === move['burrow']))).toBe(true);
-  const saved = a.host.snapshot(), fresh = await pack(), invoke = vi.spyOn(DecisionModule.prototype, 'invoke');
-  try { fresh.world.restore(a.world.snapshot()); fresh.host.restore(saved); expect(invoke).not.toHaveBeenCalled(); } finally { invoke.mockRestore(); }
+  // WASM-HOST H13: the row runs an ABI v2 module; a restore replays no guest call, so the fresh host has counted none
+  const saved = a.host.snapshot(), fresh = await pack();
+  fresh.world.restore(a.world.snapshot()); fresh.host.restore(saved);
+  expect(fresh.host.metrics().map(metric => metric.calls)).toEqual(fresh.bindings.map(() => 0));
   for (let tick = saved.tick + 1; tick <= saved.tick + 120; tick++) { a.host.step(tick); fresh.host.step(tick); }
   expect(fresh.host.snapshot()).toEqual(a.host.snapshot());
   expect(a.host.metrics().every(metric => metric.refusals === 0 && metric.maxFuel < 400_000)).toBe(true);
@@ -100,7 +101,11 @@ test('native pack uses one module, real contacts and an exact fresh-host continu
   let resumed: ReturnType<typeof restoreSimHost> | undefined;
   // ONE-FORMAT OF19b: the pack members are declared spawns; the declared host's `ShardDecisions` runs their one module
   // (it starts at install), not the keeper's borrowed authority, so the keeper-only restart and `mem` checks went
-  const calls = vi.spyOn(DecisionModule.prototype, 'invoke');
+  // WASM-HOST H13: the rows run ABI v2 modules inside the declared host's DecisionHost, so the guest work is read from
+  // that host's own metrics: the host that stepped, and the host a restore prepared
+  const steps = vi.spyOn(DecisionHost.prototype, 'step'), restores = vi.spyOn(DecisionHost.prototype, 'prepareRestore');
+  const hosts = (spy: { mock: { contexts: unknown[] } }): DecisionHost[] => [...new Set(spy.mock.contexts as DecisionHost[])];
+  const calls = (list: readonly DecisionHost[]): number => list.flatMap(item => item.metrics()).reduce((sum, metric) => sum + metric.calls, 0);
   try {
     world.install(host, { restoring: false, emit: () => undefined });
     const actor = host.entities.get('sunscar.home:1'); if (actor === undefined) throw new Error('Missing pack member');
@@ -108,18 +113,18 @@ test('native pack uses one module, real contacts and an exact fresh-host continu
     let hits = 0; host.events.on('damage.dealt', event => { if (event.req.target === leadPlayer(host).health) hits++; }, host.scope);
     for (let i = 0; i < 240; i++) host.step();
     // OF19c1: the Matriarch's decision row is the declared host's too (her encounter's), so two modules start
-    expect(calls.mock.calls.filter(call => call[0] === 'ws_init')).toHaveLength(2);
-    expect(calls.mock.calls.filter(call => call[0] === 'ws_handle').length).toBeLessThanOrEqual(400);
-    calls.mockClear();
+    // OF19c1: the Matriarch's decision row is the declared host's too (her encounter's): one host binds the pack's ten
+    // members and her, one module per row
+    expect(hosts(steps).map(item => item.metrics().length)).toEqual([11]);
+    expect(calls(hosts(steps))).toBeLessThanOrEqual(400);
     expect(hits).toBeGreaterThan(0);
     const saved = snapshotSimHost(host);
     resumed = restoreSimHost(world.level, { ...world.ports, rapier }, saved, fresh => {
       world.install(fresh, { restoring: true, emit: () => undefined, snapshot: saved });
     });
-    expect(calls.mock.calls.filter(call => call[0] === 'ws_handle')).toHaveLength(0);
-    // OF19c1: the Matriarch's decision row is the declared host's too (her encounter's), so two modules start
-    expect(calls.mock.calls.filter(call => call[0] === 'ws_init')).toHaveLength(2);
+    expect(hosts(restores).map(item => item.metrics().length)).toEqual([11]);
+    expect(calls(hosts(restores))).toBe(0);
     for (let i = 0; i < 120; i++) { host.step(); resumed.step(); }
     expect(snapshotSimHost(resumed)).toEqual(snapshotSimHost(host));
-  } finally { calls.mockRestore(); resumed?.dispose(); host.dispose(); }
+  } finally { steps.mockRestore(); restores.mockRestore(); resumed?.dispose(); host.dispose(); }
 }, 30_000);
