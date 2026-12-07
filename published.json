@@ -1,9 +1,9 @@
 {
   "sunscar-dunes": {
-    "version": "0.0.8",
-    "revision": 9,
-    "hash": "dc182c5d6283c23514523bc32436b55803f9ddd97d680789dd587aec1f8f0aaf",
+    "version": "0.0.10",
+    "revision": 11,
+    "hash": "ff6700c9ff8ce2bfd73dd2173b401f8c5b6dbb6e988426987843976a52b66067",
     "channel": "staging",
-    "commit": "4d9e402833e0dc095c41aabfd007b9274faa69be"
+    "commit": "c56fff5e7461909ca3a86d0871da0a7e21206236"
   }
 }
