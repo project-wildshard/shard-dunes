@@ -13,3 +13,11 @@ cutover (H19).
 - The hero is captured again: the built content moved.
 - Proof: engine script-parity (H23) and script-abi-census on a local
   pin; sunscar-dunes' census is empty. Every test passes on v2.
+
+- sdk 0.9.19 (tag fd011816; format 0.87.1, engine 0.1.124), lane
+  opus-wasm-shards, from core's pushed 4c185a8. `wildshard upgrade`
+  passes check. After `pnpm build:shards`, test:shards passes (45 of
+  45). The census over `out/sunscar-dunes` finds nothing. On a local
+  engine candidate pin (never committed), the census drops the
+  matriarch and skitterer decision lines. The hero was recaptured,
+  because the sdk's look moved.
