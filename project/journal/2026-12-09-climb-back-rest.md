@@ -12,3 +12,9 @@ passes. I took 300 (ten seconds).
 
 The test still proves the same thing: nothing files or pays twice after a restore. Only the wait before the climb is
 longer.
+
+## A new hero for the prod upload
+
+This hero isn't curated, so every version needs a fresh capture (FR-A5). Without one the upload of 0.0.11 would be
+refused. I captured it again from `wildshard dev .` with `wildshard hero . --base`: the signal tower on its dune at
+dusk.
