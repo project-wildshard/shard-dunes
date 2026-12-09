@@ -15,7 +15,7 @@ import { decisionStrikeRows } from '@wildshard/sdk/projectDecisions';
 import { buildDecisionRegistries, decisionBindingMap, DECISION_PLAYER_HANDLE } from '@wildshard/format/decisionBindings';
 import { DecisionHost, type DecisionScript, type DecisionTrace } from '@wildshard/sdk/internal/engine/script/decision';
 import { ScenarioWorld, scenario } from '@wildshard/dev/test/scriptScenario';
-import { SCRIPT_V1_READS, SCRIPT_V1_LISTS, type ScriptV1ReadName, type ScriptV1ListName } from '@wildshard/format/scriptAbiV1';
+import { SCRIPT_READS, SCRIPT_LISTS, type ScriptReadName, type ScriptListName } from '@wildshard/format/scriptAbiIds';
 import { outputDescriptor } from '@wildshard/sdk/headless/game/shardfile/outputDescriptor';
 import { loadRapier } from '@wildshard/sdk/headless/physics/rapier';
 import { createSimHost } from '@wildshard/sdk/internal/engine/sim';
@@ -40,8 +40,8 @@ async function pack(seed = 6511) {
   const scripts: DecisionScript[] = [];
   for (const member of actorDecisionRows(row)) scripts.push({ ...member, ids: decisionBindingMap(member, registries).ids,
     state: member.state.map(slot => { if (slot.scope !== 'actor') throw new Error('Pack slots must be actor-scoped'); return { ...slot, scope: slot.scope }; }),
-    reads: member.reads.filter((name): name is ScriptV1ReadName => Object.hasOwn(SCRIPT_V1_READS, name)),
-    lists: member.reads.filter((name): name is ScriptV1ListName => Object.hasOwn(SCRIPT_V1_LISTS, name)),
+    reads: member.reads.filter((name): name is ScriptReadName => Object.hasOwn(SCRIPT_READS, name)),
+    lists: member.reads.filter((name): name is ScriptListName => Object.hasOwn(SCRIPT_LISTS, name)),
   });
   const bindings = scripts.map((script, index) => {
     const self = Object.values(script.ids.actors ?? {})[0]; if (self === undefined) throw new Error('Missing pack actor');
