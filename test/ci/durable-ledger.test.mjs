@@ -26,7 +26,10 @@ const PLAY_ON = [
   // its approach from the dunes, and the motor stood blocked on the first step face (8.8, -59.9). The player stops at
   // the tower's foot and climbs from rest, as the forward climb does.
   walk('back-to-tower', [...[...TOWER_TO_BASIN].reverse(), [12, -60]], 8000),
-  { id: 'tower-foot', ticks: 30, commands: [] },
+  // Engine 0.1.130: the Matriarch fight takes 6963 ticks, not 7428 (likely HA29, a retry settles on open ground), and the
+  // basin's sand skitterers follow the walk back. After thirty ticks at the foot they crowd the first steps and shove the
+  // player off the open side of the stair (stuck below the deck, 8.7, -73.9). After ten seconds the stair is clear.
+  { id: 'tower-foot', ticks: 300, commands: [] },
   walk('climb-back', [[12, -60], ...UP_STAIR], 3000),
   ...press('relight-signal-fire', ACT.fire, 300),
   walk('back-to-basin', [...DOWN_STAIR, ...TOWER_TO_BASIN], 8000),
