@@ -5,6 +5,7 @@ import { WHIP_ITEMS } from './rows/items';
 import { SIGNAL_SCENE_MOTION } from './clientMotion';
 import { SIGNAL_EMITTERS } from './lightEmitters';
 import { SIGNAL_WEATHER_FIELDS } from './weatherFields';
+import { haPort } from './haPorts';
 
 const calls = new Map<string, unknown>([['dusk', { settle: 'weather.fields' }], ['logbook', { action: 'logbook' }],
   ['well.pull', { action: 'crank' }], ['well.take', { action: 'well' }],
@@ -27,7 +28,8 @@ return parseClientPlan({ version: 1, features: [
   // OF19c1: her fight is a declared encounter (the quest page summons it); the marked telegraph blows her storm off its row
   { kind: 'boss.telegraph', actor: SIGNAL_PAGE_PROGRAM.fight.id, view: { kind: 'marked', rows: SIGNAL_PAGE_PROGRAM.fight.presentation } },
   // OF29e6: no population.homes row; an engine with OF29e4 stands the page population from the declared files
-  { kind: 'debug.expose', name: 'sunscar' },
+  // HOST-AUDIT `debug.handle` (HA21, S52): the engine's dev tools expose a running world; the page kind is deprecated
+  ...haPort('debug') ? [] : [{ kind: 'debug.expose' as const, name: 'sunscar' }],
 ] });
 
 }
