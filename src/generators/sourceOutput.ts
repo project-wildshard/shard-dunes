@@ -11,6 +11,8 @@ import { SIGNAL_NATIVE_WORLD } from './rows/nativeWorld';
 import { SIGNAL_PHYSICS } from './physics';
 import { encodeCanonicalJson } from '@wildshard/sdk/immutable';
 import { SIGNAL_STRIKES } from './rows/brains';
+import { haPort } from './haPorts';
+import { signalPosts } from './rows/matriarchEncounter';
 import { SIGNAL_LASH_TARGETS } from './lashTargets';
 import { SKITTERER_DECISION, SKITTERER_MOVES } from './rows/skittererDecision';
 
@@ -34,6 +36,7 @@ export function signalSceneOutput(scene: ReturnType<typeof signalWorldScenes>, p
       ['sim/runtime-plan', { kind: 'held-melee', recipe: SIGNAL_NATIVE_WORLD, baked }],
     ['sim/scripts', [...MATRIARCH_DECISION, SKITTERER_DECISION]], ['actors/moves', [...MATRIARCH_MOVES, ...SKITTERER_MOVES]], ['actors/strikes', SIGNAL_STRIKES],
     ['world/targets', SIGNAL_LASH_TARGETS],
+    ...haPort('respawn') ? [['world/waypoints', signalPosts()] as const] : [],
   ])) } satisfies ProjectOutput;
 }
 

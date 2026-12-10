@@ -41,3 +41,11 @@ export const MATRIARCH_ENCOUNTER: { id: string; entity: string; kind: 'boss'; pa
   respawn: { at: [MATRIARCH_ARENA.respawn.x, heightAt(MATRIARCH_ARENA.respawn.x, MATRIARCH_ARENA.respawn.z), MATRIARCH_ARENA.respawn.z], yaw: MATRIARCH_ARENA.respawn.yaw },
   phases: MATRIARCH_DEFINITION.phases.map(phase => ({ at: phase.at, name: phase.name, caption: phase.caption, speed: 0, stopDistance: 0, turnRate: 0 })),
 };
+
+/** HOST-AUDIT HA29 (switch `respawn`): the places a player stands again, as `world/waypoints` respawn posts: the start (the
+ *  shard's spawn, the origin) and the Matriarch's at the south rim, so her encounter names no `respawn` of its own. */
+export function signalPosts(): { posts: Record<string, unknown>[] } {
+  const { at, yaw } = MATRIARCH_ENCOUNTER.respawn;
+  return { posts: [{ id: 'start', kind: 'respawn', at: [0, 2, 0], yaw: 0, start: true },
+    { id: `${MATRIARCH_ID}.respawn`, kind: 'respawn', at: [...at], yaw: yaw - 2 * Math.PI * Math.round(yaw / (2 * Math.PI)), encounter: MATRIARCH_ID }] };
+}

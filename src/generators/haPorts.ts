@@ -1,9 +1,9 @@
 // HOST-AUDIT Z step (lane ha-zones): each port off an engine host onto its generic row is built and proven behind a
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
-export type HaPort = 'debug';
+export type HaPort = 'debug' | 'respawn';
 
-const ON: ReadonlySet<HaPort> = new Set<HaPort>();
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['debug']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
