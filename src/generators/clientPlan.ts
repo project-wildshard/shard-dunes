@@ -17,12 +17,15 @@ return parseClientPlan({ version: 1, features: [
   { kind: 'strings.register' }, { kind: 'world.scenes' }, { kind: 'motion.channels', rows: SIGNAL_SCENE_MOTION },
   { kind: 'player.enter', pitch: -0.1 },
   { kind: 'light.emitters', rows: SIGNAL_EMITTERS },
-  { kind: 'weather.fields', rows: SIGNAL_WEATHER_FIELDS, quest: quest.id },
+  // HOST-AUDIT HA9 (switch `weather`): the dusk is the climate of world/weather (rows/weatherRow.ts), so the page feature
+  // and its captures' settle steps go (the climate eases toward the flags' hold; a capture no longer snaps it)
+  ...haPort('weather') ? [] : [{ kind: 'weather.fields' as const, rows: SIGNAL_WEATHER_FIELDS, quest: quest.id }],
   { kind: 'held.melee', item: WHIP_ITEMS.loadout.primary, stage: 'equipment', targets: 'raycast' },
   { kind: 'quest.page', rows: quest, promptOrder: 'page-npc',
-    capture: { dusk: [{ settle: 'weather.fields' }], ...Object.fromEntries(Object.entries(capture ?? {}).map(([name, steps]) => [name, steps.map(step => {
-      if ('flag' in step) return step;
-      const call = calls.get(step.call); if (call === undefined) throw new Error('Unknown authored Signal capture'); return call;
+    capture: { ...haPort('weather') ? {} : { dusk: [{ settle: 'weather.fields' }] }, ...Object.fromEntries(Object.entries(capture ?? {}).map(([name, steps]) => [name, steps.flatMap(step => {
+      if ('flag' in step) return [step];
+      const call = calls.get(step.call); if (call === undefined) throw new Error('Unknown authored Signal capture');
+      return haPort('weather') && step.call === 'dusk' ? [] : [call];
     })])) },
   },
   // OF19c1: her fight is a declared encounter (the quest page summons it); the marked telegraph blows her storm off its row

@@ -11,6 +11,8 @@ import { AUDIO } from './rows/audio';
 import { withConvertedRows } from '@wildshard/sdk/species/toRows';
 import { MATRIARCH_SPAWN, SIGNAL_DECLARED_LOOKS, SIGNAL_DECLARED_ROWS, SIGNAL_DECLARED_SPAWNS } from './rows/declaredCreatures';
 import { haPort } from './haPorts';
+import { DUSK_DAY_ROW, LAST_LIGHT_STYLE } from './rows/lookRows';
+import { signalWeatherRow } from './rows/weatherRow';
 import { MATRIARCH_ENCOUNTER, MATRIARCH_PANEL } from './rows/matriarchEncounter';
 import tiles from '../data/tiles.json' with { type: 'json' };
 import { SIGNAL_LEDGER } from './rows/ledger';
@@ -60,7 +62,8 @@ const sand = { ...fields, ground: { ...fields.ground,
 const library = { resident: maps.reduce((sum, file) => sum + file.decoded + file.gpu, 0), compressed: maps.reduce((sum, file) => sum + file.compressed, 0) };
 const base = emptyShardfile({ slug: 'sunscar-dunes', name: 'Signal Dunes', author: 'Wildshard', revision: 1, seed: 5363 });
 // ONE-FORMAT OF19b: the ray, the packs and the striders are declared rows the engine runs beside the runtime plan (OF19b0)
-const rows = { ...withConvertedRows(base.rows, SIGNAL_DECLARED_ROWS), looks: [...base.rows.looks, ...SIGNAL_DECLARED_LOOKS] };
+const rows = { ...withConvertedRows(base.rows, SIGNAL_DECLARED_ROWS), looks: [...base.rows.looks, ...SIGNAL_DECLARED_LOOKS], ...haPort('look') ? { days: [DUSK_DAY_ROW] } : {},
+  ...haPort('weather') ? { weather: [...base.rows.weather, signalWeatherRow('sunscar.signal')] } : {} };
 // OF19c1: the Matriarch is a declared spawn and her fight a declared boss encounter with its boss panel
 const creatures = { ...base.creatures, brains: SIGNAL_DECLARED_ROWS.brains, spawns: [...SIGNAL_DECLARED_SPAWNS, MATRIARCH_SPAWN] };
 /** ONE-FORMAT OF31h3: the awake cost, engine's measured SC8 table (v0.1.19): 0.682 ms per tick with one player; Dunes
@@ -72,7 +75,7 @@ const shardfile = parseShardfile({ ...base, rows, creatures, encounters: [haPort
   clientChannels: SIGNAL_BUCKET_CHANNELS, movers: SIGNAL_BUCKET_MOVERS, quests: SIGNAL_QUESTS, questNpcs: [QUEST_NPC], questHost: QUEST_HOST, ledger: SIGNAL_LEDGER, items: WHIP_ITEMS,
   // G397: the storm's strength (`shared.storm`) is a host field like the dusk, moving the storm shells' graphs (data/stormLook.ts)
   migrations: slotMigrations, state: { ...base.state, version: 2, shared: [{ id: 1, name: 'dusk', type: 'f64', privacy: 'host', default: 0, min: 0, max: 1 }, STORM_FIELD, { id: 3, name: 'firetime', type: 'f64', privacy: 'host', default: 0, min: 0 }, { id: 4, name: 'burrow', type: 'f64', privacy: 'public', default: 1, min: 0, max: 1 }] },
-  look: { ...base.look, families: ['pbr'], materials: { pbr: sand, ...Object.fromEntries(Object.entries({ ...STORM_GRAPHS, ...FIRE_GRAPHS }).map(([id, graph]) => [id, { family: 'graph', graph }])) }, curves: { pbr: SAND_DUSK }, samplers: { [fireBook.hash]: { filter: 'linear', mips: 'gpu' }, [ref('grain')]: { wrap: 'repeat', anisotropy: 8, mips: 'gpu' }, [ref('trail')]: { filter: 'linear' }, [ref('shadow')]: { filter: 'linear' } } },
+  look: { ...base.look, ...haPort('look') ? { style: LAST_LIGHT_STYLE } : {}, families: ['pbr'], materials: { pbr: sand, ...Object.fromEntries(Object.entries({ ...STORM_GRAPHS, ...FIRE_GRAPHS }).map(([id, graph]) => [id, { family: 'graph', graph }])) }, curves: { pbr: SAND_DUSK }, samplers: { [fireBook.hash]: { filter: 'linear', mips: 'gpu' }, [ref('grain')]: { wrap: 'repeat', anisotropy: 8, mips: 'gpu' }, [ref('trail')]: { filter: 'linear' }, [ref('shadow')]: { filter: 'linear' } } },
   // DL17 (G1000, G872): the level is complete at control: the entered cell attaches every fine tile before control and none
   // retires in play (a 5 x 5 ring streamed 107 tiles in after control on the boost lap)
   ring: 'cell',
