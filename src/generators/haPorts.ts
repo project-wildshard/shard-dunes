@@ -3,7 +3,7 @@
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 export type HaPort = 'debug' | 'respawn' | 'look' | 'weather';
 
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['debug', 'look']);
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['debug', 'look', 'respawn']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {

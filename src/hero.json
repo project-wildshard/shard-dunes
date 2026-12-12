@@ -1,11 +1,11 @@
 {
-  "content": "a5c628e21e23ddd53aed16dbf8c422caa2a4d5467e60e01fe1eae03a4ac0baf1",
-  "captured": "2026-12-11T00:58:59.274Z",
-  "base": "http://127.0.0.1:4799",
+  "content": "1b6d58c389a83ec7fbddf034b6741d46147a761ac7ac129e053b3ca4534ff636",
+  "captured": "2026-12-12T14:23:15.964Z",
+  "base": "http://127.0.0.1:52808",
   "card": {
-    "thumbs/sunscar-dunes.jpg": "af0fc53fb400f938ef3c13799855f246eed719e54899e639f417cee881648e50",
-    "thumbs/sunscar-dunes-portrait.jpg": "339342de23434083c3447bc9be52bcdd33ee8f77b2096e3c317d7965c96ce84f",
-    "thumbs/sunscar-dunes-landscape.jpg": "c02196d22aa34199d8a16e4ff674f7ba326294b40db6df0a63afeff0cb739d5d"
+    "thumbs/sunscar-dunes.jpg": "eb0285b184284cd8731f404b72810ac864355aaa80bdb08d029352d14b613985",
+    "thumbs/sunscar-dunes-portrait.jpg": "1556928dd248c74fb5753dabf54e0a1d4df831d00e4ad997ce017d25b45a5fd0",
+    "thumbs/sunscar-dunes-landscape.jpg": "027cc688282a806bfeeca0d83b9e6736e42fcd58e75a2404efc9b640c69b3263"
   },
-  "look": "e3c405686710a5567e3197424e6518b7097a26c3924ffdc28992f5e10b6a62b9"
+  "look": "6e295ff0ff925f55f3c0f167da0b424e23f1670d145239d0719d1a8ba35d41d5"
 }
